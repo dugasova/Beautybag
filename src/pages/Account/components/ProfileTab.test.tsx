@@ -4,6 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import '../../../i18n';
 import ProfileTab from './ProfileTab';
 import type { User } from 'firebase/auth';
+import { uploadBytes } from 'firebase/storage';
 import type { IUserProfile } from '../../../types';
 
 vi.mock('../../../firebase', () => ({
@@ -14,6 +15,13 @@ vi.mock('firebase/storage', () => ({
   ref: vi.fn(),
   uploadBytes: vi.fn(),
   getDownloadURL: vi.fn().mockResolvedValue('https://example.com/avatar.png'),
+}));
+
+const mockToastError = vi.fn();
+vi.mock('react-toastify', () => ({
+  toast: {
+    error: (...args: unknown[]) => mockToastError(...args),
+  },
 }));
 
 const user = { email: 'user@example.com' } as User;
@@ -71,5 +79,25 @@ describe('ProfileTab', () => {
         avatarUrl: 'https://example.com/old.png',
       });
     });
+  });
+
+  it('re-enables the button and shows an error when the avatar upload fails', async () => {
+    // jsdom has no URL.createObjectURL, and the avatar preview needs it.
+    URL.createObjectURL = vi.fn(() => 'blob:preview');
+    vi.mocked(uploadBytes).mockRejectedValueOnce(new Error('storage/unauthorized'));
+    const updateProfile = vi.fn().mockResolvedValue(undefined);
+    const { container } = render(
+      <ProfileTab user={user} profile={{ displayName: 'Alice' }} updateProfile={updateProfile} />,
+    );
+
+    // The file input is hidden and has no label, so it is found by type.
+    const fileInput = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    await userEvent.upload(fileInput, new File(['x'], 'avatar.png', { type: 'image/png' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+
+    expect(await screen.findByRole('button', { name: 'Save Changes' })).toBeEnabled();
+    expect(mockToastError).toHaveBeenCalledWith('Something went wrong. Please try again.');
+    // Saving the profile with the old avatar would make the user think the new one was saved.
+    expect(updateProfile).not.toHaveBeenCalled();
   });
 });
