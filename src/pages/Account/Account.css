@@ -150,11 +150,19 @@
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+  /* Neutral look for a status without its own class (unknown status); themed via variables. */
+  background: var(--color-chip-bg);
+  color: var(--color-text);
 }
 
 .status-pending {
   background: #fef3c7;
   color: #d97706;
+}
+
+.status-processing {
+  background: #ede9fe;
+  color: #6d28d9;
 }
 
 .status-shipped {
@@ -445,6 +453,11 @@
 [data-theme='dark'] .status-pending {
   background: rgba(217, 119, 6, 0.18);
   color: #fbbf24;
+}
+
+[data-theme='dark'] .status-processing {
+  background: rgba(124, 58, 237, 0.18);
+  color: #a78bfa;
 }
 
 [data-theme='dark'] .status-shipped {
