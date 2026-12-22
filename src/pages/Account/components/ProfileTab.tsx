@@ -4,6 +4,7 @@ import FormField from '../../../components/ui/FormField/FormField';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'react-toastify';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { User } from 'firebase/auth';
 import { storage } from '../../../firebase';
@@ -69,14 +70,21 @@ export default function ProfileTab({ user, profile, updateProfile }: ProfileTabP
   const onSubmit = async (data: ProfileFormValues) => {
     if (!user?.email) return;
     setSaving(true);
-    let avatarUrl = profile.avatarUrl;
-    if (avatarFile) {
-      const storageRef = ref(storage, `avatars/${user.email}`);
-      await uploadBytes(storageRef, avatarFile);
-      avatarUrl = await getDownloadURL(storageRef);
+    try {
+      let avatarUrl = profile.avatarUrl;
+      if (avatarFile) {
+        const storageRef = ref(storage, `avatars/${user.email}`);
+        await uploadBytes(storageRef, avatarFile);
+        avatarUrl = await getDownloadURL(storageRef);
+      }
+      // Not reached when the upload fails: the profile is never saved with the old avatar.
+      await updateProfile({ ...data, avatarUrl });
+    } catch {
+      // updateProfile reports its own errors, so this catches the avatar upload.
+      toast.error(t('common.error'));
+    } finally {
+      setSaving(false);
     }
-    await updateProfile({ ...data, avatarUrl });
-    setSaving(false);
   };
 
   return (
