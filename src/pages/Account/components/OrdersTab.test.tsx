@@ -61,6 +61,27 @@ describe('OrdersTab', () => {
     expect(screen.getByText('Delivered')).toBeInTheDocument();
   });
 
+  it('shows an unknown status as is instead of crashing', () => {
+    // Firestore data is not checked against IOrder, so a status outside the union can arrive.
+    const unknownStatus = 'cancelled' as IOrder['status'];
+    render(
+      <OrdersTab
+        orders={[makeOrder({ id: 'order-cancel01', status: unknownStatus }), makeOrder({ id: 'order-pending1' })]}
+        loading={false}
+      />,
+    );
+
+    expect(screen.getByText('cancelled')).toBeInTheDocument();
+    expect(screen.getByText('Pending')).toBeInTheDocument();
+    expect(screen.getByText('#order-ca')).toBeInTheDocument();
+  });
+
+  it('treats a missing status as pending', () => {
+    render(<OrdersTab orders={[makeOrder({ status: undefined })]} loading={false} />);
+
+    expect(screen.getByText('Pending')).toBeInTheDocument();
+  });
+
   it('formats Firestore Timestamp dates', () => {
     const timestamp = Timestamp.fromDate(new Date('2024-03-10T00:00:00.000Z'));
     render(<OrdersTab orders={[makeOrder({ createdAt: timestamp })]} loading={false} />);

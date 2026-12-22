@@ -38,8 +38,11 @@ export default function OrdersTab({ orders, loading }: OrdersTabProps) {
     <div className="orders-section">
       <div className="orders-list">
         {orders.map(({ id, status, createdAt, items, totalPrice }) => {
-          const { key, cls } = statusConfig[status || 'pending'];
-          const label = t(`account.orderStatus.${key}`);
+          // Orders come from Firestore unchecked: a status outside statusConfig is shown as is, not crashed on.
+          const statusKey = status || 'pending';
+          const config = statusConfig[statusKey];
+          const cls = config?.cls ?? '';
+          const label = config ? t(`account.orderStatus.${config.key}`) : statusKey;
           return (
             <div key={id} className="order-card">
               <div className="order-header">
