@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { auth, db } from '../firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { auth } from '../firebase';
 import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
@@ -9,6 +8,8 @@ import {
   type User,
   type UserCredential,
 } from 'firebase/auth';
+import { serverTimestamp } from 'firebase/firestore';
+import { dbService } from '../services/dbService';
 
 type AuthContextType = {
   signUp: (email: string, password: string) => Promise<UserCredential>;
@@ -25,9 +26,20 @@ export function AuthContextProvider({ children }: { children: React.ReactNode })
 
   const signUp = async (email: string, password: string) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    await setDoc(doc(db, 'users', `${userCredential.user.email}`), {
+    const userEmail = userCredential.user.email ?? email;
+    const data = {
+      email: userEmail,
+      createdAt: serverTimestamp(),
+      role: 'customer',
       wishList: [],
-    });
+    };
+    // The account already exists at this point, so a failed profile write must not fail the sign-up:
+    // every later write merges, and the document is created then.
+    try {
+      await dbService.updateUserData(userEmail, data);
+    } catch (err) {
+      console.error('Failed to create the user profile:', err);
+    }
     return userCredential;
   };
   const logOut = () => {

@@ -4,11 +4,11 @@ import Form from '../../components/Form/Form';
 import type { FormSchema } from '../../components/Form/Form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { auth } from '../../firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
 import { toast } from 'react-toastify';
+import { UserAuth } from '../../context/AuthContext';
 
 export default function Login() {
+  const { logIn } = UserAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
@@ -21,7 +21,7 @@ export default function Login() {
     setLoading(true);
     setError(null);
     try {
-      await signInWithEmailAndPassword(auth, data.email, data.password);
+      await logIn(data.email, data.password);
       toast.success(t('login.success'));
       navigate(redirectTo, { replace: true });
     } catch {

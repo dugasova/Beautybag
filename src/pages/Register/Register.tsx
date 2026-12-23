@@ -4,11 +4,9 @@ import Form from '../../components/Form/Form';
 import type { FormSchema } from '../../components/Form/Form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { auth, db } from '../../firebase';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { FirebaseError } from 'firebase/app';
-import { doc, setDoc } from 'firebase/firestore';
 import { toast } from 'react-toastify';
+import { UserAuth } from '../../context/AuthContext';
 
 // Firebase messages are English and technical ("Firebase: Error (auth/...)"), so codes map to translation keys.
 const REGISTER_ERRORS: Record<string, string> = {
@@ -21,6 +19,7 @@ const getErrorKey = (err: unknown) =>
   (err instanceof FirebaseError && REGISTER_ERRORS[err.code]) || 'register.errors.generic';
 
 export default function Register() {
+  const { signUp } = UserAuth();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
@@ -31,16 +30,7 @@ export default function Register() {
     setLoading(true);
     setError(null);
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
-      const user = userCredential.user;
-
-      // Store a profile record in Firestore
-      await setDoc(doc(db, 'users', user.uid), {
-        email: user.email,
-        createdAt: new Date().toISOString(),
-        role: 'customer',
-      });
-
+      await signUp(data.email, data.password);
       toast.success(t('register.success'));
       navigate('/');
     } catch (err: unknown) {

@@ -12,17 +12,10 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-vi.mock('../../firebase', () => ({ auth: {}, db: {} }));
-
-const mockCreateUser = vi.fn();
-vi.mock('firebase/auth', () => ({
-  createUserWithEmailAndPassword: (...args: unknown[]) => mockCreateUser(...args),
-}));
-
-const mockSetDoc = vi.fn().mockResolvedValue(undefined);
-vi.mock('firebase/firestore', () => ({
-  doc: (...args: unknown[]) => ({ __args: args }),
-  setDoc: (...args: unknown[]) => mockSetDoc(...args),
+// The page only calls signUp: creating the account and the profile document is AuthContext's job.
+const mockSignUp = vi.fn();
+vi.mock('../../context/AuthContext', () => ({
+  UserAuth: () => ({ signUp: (...args: unknown[]) => mockSignUp(...args) }),
 }));
 
 const mockToastSuccess = vi.fn();
@@ -59,23 +52,19 @@ describe('Register', () => {
     expect(screen.getByRole('button', { name: 'Sign Up' })).toBeDisabled();
   });
 
-  it('creates the account, stores a profile doc and redirects home', async () => {
-    mockCreateUser.mockResolvedValue({ user: { uid: 'uid-1', email: 'new@example.com' } });
+  it('signs up with the entered email and password, shows a success toast and navigates home', async () => {
+    mockSignUp.mockResolvedValue({ user: { uid: 'uid-1', email: 'new@example.com' } });
     renderRegister();
 
     await fillAndSubmit('new@example.com', 'secret1');
 
-    expect(mockCreateUser).toHaveBeenCalledWith({}, 'new@example.com', 'secret1');
-    expect(mockSetDoc).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ email: 'new@example.com', role: 'customer' }),
-    );
+    expect(mockSignUp).toHaveBeenCalledWith('new@example.com', 'secret1');
     expect(mockToastSuccess).toHaveBeenCalledWith('Successfully registered!');
     expect(mockNavigate).toHaveBeenCalledWith('/');
   });
 
   it('shows a translated message for a known Firebase error code', async () => {
-    mockCreateUser.mockRejectedValue(
+    mockSignUp.mockRejectedValue(
       new FirebaseError('auth/email-already-in-use', 'Firebase: Error (auth/email-already-in-use).'),
     );
     renderRegister();
@@ -88,9 +77,7 @@ describe('Register', () => {
   });
 
   it('never shows the raw Firebase message for an unmapped code', async () => {
-    mockCreateUser.mockRejectedValue(
-      new FirebaseError('auth/internal-error', 'Firebase: Error (auth/internal-error).'),
-    );
+    mockSignUp.mockRejectedValue(new FirebaseError('auth/internal-error', 'Firebase: Error (auth/internal-error).'));
     renderRegister();
 
     await fillAndSubmit('new@example.com', 'secret1');
@@ -100,7 +87,7 @@ describe('Register', () => {
   });
 
   it('falls back to a generic message for non-Error rejections', async () => {
-    mockCreateUser.mockRejectedValue('some string rejection');
+    mockSignUp.mockRejectedValue('some string rejection');
     renderRegister();
 
     await fillAndSubmit('new@example.com', 'secret1');
