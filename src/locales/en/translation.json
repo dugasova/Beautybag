@@ -8,7 +8,8 @@
     "homeIcon": "Home",
     "scrollToTop": "Scroll to top",
     "error": "Something went wrong. Please try again.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "loadingMore": "Loading more products..."
   },
   "errorBoundary": {
     "title": "Something went wrong",
@@ -62,12 +63,17 @@
       "email": "Email Address",
       "password": "Password",
       "submit": "Log In",
-      "redirectLink": "Don't have an account?"
+      "redirectLink": "Don't have an account?",
+      "signUpLink": "Sign Up"
     },
     "validation": {
       "invalidEmail": "Invalid email",
       "passwordMin": "Password must be at least 6 characters long",
       "passwordMax": "Password must be at most 12 characters long"
+    },
+    "success": "Successfully logged in!",
+    "errors": {
+      "invalidCredentials": "Invalid email or password"
     }
   },
   "register": {
@@ -77,7 +83,15 @@
       "email": "Email Address",
       "password": "Password",
       "submit": "Sign Up",
-      "redirectLink": "Already have an account?"
+      "redirectLink": "Already have an account?",
+      "logInLink": "Log In"
+    },
+    "success": "Successfully registered!",
+    "errors": {
+      "emailInUse": "An account with this email already exists",
+      "weakPassword": "The password is too weak",
+      "network": "Network error. Check your connection and try again",
+      "generic": "Registration failed"
     },
     "validation": {
       "invalidEmail": "Invalid email",
@@ -213,6 +227,14 @@
       "messageFallback": "Your order was received. Check your account page for details.",
       "continueShopping": "Continue Shopping",
       "goHome": "Go to Home"
+    },
+    "validation": {
+      "firstNameMin": "First name must be at least 2 characters",
+      "lastNameMin": "Last name must be at least 2 characters",
+      "invalidEmail": "Invalid email address",
+      "addressMin": "Address must be at least 5 characters",
+      "cityMin": "City must be at least 2 characters",
+      "phoneInvalid": "Phone must be 10-15 digits"
     }
   },
   "products": {
@@ -367,5 +389,10 @@
     "phone": "Phone",
     "city": "City",
     "address": "Address"
+  },
+  "notFound": {
+    "title": "Oops! Page not found",
+    "text": "The page you are looking for might have been removed or is temporarily unavailable.",
+    "backToHome": "Back to Home"
   }
 }
