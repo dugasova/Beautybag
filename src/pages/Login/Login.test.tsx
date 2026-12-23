@@ -11,11 +11,9 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-vi.mock('../../firebase', () => ({ auth: {} }));
-
-const mockSignIn = vi.fn();
-vi.mock('firebase/auth', () => ({
-  signInWithEmailAndPassword: (...args: unknown[]) => mockSignIn(...args),
+const mockLogIn = vi.fn();
+vi.mock('../../context/AuthContext', () => ({
+  UserAuth: () => ({ logIn: (...args: unknown[]) => mockLogIn(...args) }),
 }));
 
 const mockToastSuccess = vi.fn();
@@ -53,18 +51,18 @@ describe('Login', () => {
   });
 
   it('logs in, shows a success toast and redirects home by default', async () => {
-    mockSignIn.mockResolvedValue({ user: { email: 'user@example.com' } });
+    mockLogIn.mockResolvedValue({ user: { email: 'user@example.com' } });
     renderLogin();
 
     await fillAndSubmit('user@example.com', 'secret1');
 
-    expect(mockSignIn).toHaveBeenCalledWith({}, 'user@example.com', 'secret1');
+    expect(mockLogIn).toHaveBeenCalledWith('user@example.com', 'secret1');
     expect(mockToastSuccess).toHaveBeenCalledWith('Successfully logged in!');
     expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true });
   });
 
   it('redirects to the page the user came from', async () => {
-    mockSignIn.mockResolvedValue({ user: { email: 'user@example.com' } });
+    mockLogIn.mockResolvedValue({ user: { email: 'user@example.com' } });
     renderLogin({ pathname: '/login', state: { prevPath: '/cart' } });
 
     await fillAndSubmit('user@example.com', 'secret1');
@@ -73,7 +71,7 @@ describe('Login', () => {
   });
 
   it('shows an error message and toast on invalid credentials', async () => {
-    mockSignIn.mockRejectedValue(new Error('invalid-credential'));
+    mockLogIn.mockRejectedValue(new Error('invalid-credential'));
     renderLogin();
 
     await fillAndSubmit('user@example.com', 'wrongpass');
