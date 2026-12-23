@@ -59,7 +59,7 @@ export default function Promotions() {
           {hasMore && (
             <div className="loading-more-container">
               <span className="loading-pulse"></span>
-              <p>{t('common.loadingMore', 'Loading more amazing deals...')}</p>
+              <p>{t('common.loadingMore')}</p>
             </div>
           )}
         </div>

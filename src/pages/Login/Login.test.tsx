@@ -83,9 +83,8 @@ describe('Login', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('navigates to the register page', async () => {
+  it('links to the register page', () => {
     renderLogin();
-    await userEvent.click(screen.getByText('Sign Up'));
-    expect(mockNavigate).toHaveBeenCalledWith('/register');
+    expect(screen.getByRole('link', { name: 'Sign Up' })).toHaveAttribute('href', '/register');
   });
 });

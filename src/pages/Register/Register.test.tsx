@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
+import { FirebaseError } from 'firebase/app';
 import '../../i18n';
 import Register from './Register';
 
@@ -73,15 +74,29 @@ describe('Register', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/');
   });
 
-  it('shows the firebase error message when registration fails', async () => {
-    mockCreateUser.mockRejectedValue(new Error('Email already in use'));
+  it('shows a translated message for a known Firebase error code', async () => {
+    mockCreateUser.mockRejectedValue(
+      new FirebaseError('auth/email-already-in-use', 'Firebase: Error (auth/email-already-in-use).'),
+    );
     renderRegister();
 
     await fillAndSubmit('new@example.com', 'secret1');
 
-    expect(await screen.findByText('Email already in use')).toBeInTheDocument();
-    expect(mockToastError).toHaveBeenCalledWith('Email already in use');
+    expect(await screen.findByText('An account with this email already exists')).toBeInTheDocument();
+    expect(mockToastError).toHaveBeenCalledWith('An account with this email already exists');
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('never shows the raw Firebase message for an unmapped code', async () => {
+    mockCreateUser.mockRejectedValue(
+      new FirebaseError('auth/internal-error', 'Firebase: Error (auth/internal-error).'),
+    );
+    renderRegister();
+
+    await fillAndSubmit('new@example.com', 'secret1');
+
+    expect(await screen.findByText('Registration failed')).toBeInTheDocument();
+    expect(screen.queryByText(/Firebase: Error/)).not.toBeInTheDocument();
   });
 
   it('falls back to a generic message for non-Error rejections', async () => {
@@ -94,9 +109,8 @@ describe('Register', () => {
     expect(mockToastError).toHaveBeenCalledWith('Registration failed');
   });
 
-  it('navigates to the login page', async () => {
+  it('links to the login page', () => {
     renderRegister();
-    await userEvent.click(screen.getByText('Log In'));
-    expect(mockNavigate).toHaveBeenCalledWith('/login');
+    expect(screen.getByRole('link', { name: 'Log In' })).toHaveAttribute('href', '/login');
   });
 });

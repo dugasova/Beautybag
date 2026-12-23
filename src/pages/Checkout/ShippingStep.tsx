@@ -5,7 +5,7 @@ import { UserAuth } from '../../context/AuthContext';
 import useUserProfile from '../../hooks/useUserProfile';
 import type { IAddress } from '../../types';
 import Button from '../../components/ui/Button/Button';
-import { ShippingStepSchema, type ShippingFormValues } from '../../hooks/useCheckout';
+import { createShippingSchema, type ShippingFormValues } from '../../hooks/useCheckout';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +25,7 @@ export default function ShippingStep() {
     formState: { errors },
     setValue,
   } = useForm<ShippingFormValues>({
-    resolver: zodResolver(ShippingStepSchema),
+    resolver: zodResolver(createShippingSchema(t)),
     defaultValues: {
       firstName: shippingAddress.firstName || '',
       lastName: shippingAddress.lastName || '',

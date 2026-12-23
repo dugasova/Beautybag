@@ -3,7 +3,7 @@ import './Login.css';
 import Form from '../../components/Form/Form';
 import type { FormSchema } from '../../components/Form/Form';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { auth } from '../../firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { toast } from 'react-toastify';
@@ -14,6 +14,7 @@ export default function Login() {
   const { t } = useTranslation();
   const redirectTo = (location.state as { prevPath?: string })?.prevPath || '/';
   const [loading, setLoading] = useState(false);
+  // A translation key, translated on render, so the message follows a language switch.
   const [error, setError] = useState<string | null>(null);
 
   const onSubmit = async (data: FormSchema) => {
@@ -21,11 +22,13 @@ export default function Login() {
     setError(null);
     try {
       await signInWithEmailAndPassword(auth, data.email, data.password);
-      toast.success('Successfully logged in!');
+      toast.success(t('login.success'));
       navigate(redirectTo, { replace: true });
     } catch {
-      toast.error('Invalid email or password');
-      setError('Invalid email or password');
+      // Firebase answers a wrong email and a wrong password with the same code (auth/invalid-credential),
+      // so that the response does not reveal which emails are registered. One message covers both.
+      toast.error(t('login.errors.invalidCredentials'));
+      setError('login.errors.invalidCredentials');
     } finally {
       setLoading(false);
     }
@@ -39,17 +42,16 @@ export default function Login() {
 
         {error && (
           <p className="error-message" style={{ color: 'red', textAlign: 'center', marginBottom: '1rem' }}>
-            {error}
+            {t(error)}
           </p>
         )}
 
         <Form onSubmit={onSubmit} submitText={t('login.form.submit')} isLoading={loading} />
         <p className="login-subtitle">
-          {t('login.form.redirectLink')}
-          <span onClick={() => navigate('/register')} className="login-link" style={{ cursor: 'pointer' }}>
-            {' '}
-            Sign Up
-          </span>
+          {t('login.form.redirectLink')}{' '}
+          <Link to="/register" className="login-link">
+            {t('login.form.signUpLink')}
+          </Link>
         </p>
       </div>
     </div>
